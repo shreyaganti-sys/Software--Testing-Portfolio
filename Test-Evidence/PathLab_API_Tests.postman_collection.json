@@ -1,0 +1,266 @@
+{
+  "info": {
+    "name": "PathLab REST API Testing Collection",
+    "_postman_id": "pathlab-software-testing-portfolio-v1",
+    "description": "API testing collection covering Auth, Dev Token Inspection, Patients, Patient Portal, Tests, Bookings, Samples, Results, PDF Reports, Payments, Invoices, Dashboard, and RBAC checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "patientTestPassword", "value": "" },
+    { "key": "staffTestPassword", "value": "" },
+    { "key": "patientToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "labTechToken", "value": "" },
+    { "key": "doctorToken", "value": "" },
+    { "key": "testId", "value": "" },
+    { "key": "paramId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "sampleId", "value": "" },
+    { "key": "paymentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Verification",
+      "item": [
+        {
+          "name": "Register Patient (Valid)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register/patient",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Patient\",\n  \"gender\": \"M\",\n  \"dateOfBirth\": \"1998-05-15\",\n  \"contactNumber\": \"9876543210\",\n  \"email\": \"postman.patient@example.com\",\n  \"password\": \"Password@123\",\n  \"address\": \"Bengaluru\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Patient (Duplicate Email - Negative)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register/patient",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup Patient\",\n  \"gender\": \"M\",\n  \"dateOfBirth\": \"1998-05-15\",\n  \"contactNumber\": \"9876543210\",\n  \"email\": \"ui.browser.20261128190347@example.com\",\n  \"password\": \"Password@123\",\n  \"address\": \"Bengaluru\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Dev-Only Get Verification Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/dev/verification-token?email=postman.patient@example.com&userType=PATIENT"
+          }
+        },
+        {
+          "name": "Verify Email Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/verify-email?token=REPLACE_WITH_TOKEN"
+          }
+        },
+        {
+          "name": "Login Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ui.browser.20261128190347@example.com\",\n  \"password\": \"{{patientTestPassword}}\",\n  \"userType\": \"PATIENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Staff (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test.admin@pathlab.local\",\n  \"password\": \"{{staffTestPassword}}\",\n  \"userType\": \"USER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot Password (Patient)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ui.browser.20261128190347@example.com\",\n  \"userType\": \"PATIENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout (Blacklist JWT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Patients & Patient Portal",
+      "item": [
+        {
+          "name": "List All Patients (RBAC Check)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/patients" }
+        },
+        {
+          "name": "Get Patient Dashboard (Authenticated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/patients/dashboard"
+          }
+        },
+        {
+          "name": "Get Patient Profile (Authenticated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/patients/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Lab Test Catalog",
+      "item": [
+        {
+          "name": "List All Tests",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tests" }
+        },
+        {
+          "name": "Create Test with Parameters (ADMIN/LAB_TECH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/tests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"testName\": \"Complete Blood Count (CBC)\",\n  \"description\": \"Standard hematology panel\",\n  \"sampleType\": \"BLOOD\",\n  \"price\": 450.00,\n  \"parameters\": [\n    {\n      \"name\": \"Hemoglobin\",\n      \"unit\": \"g/dL\",\n      \"refRangeMale\": \"13.5-17.5\",\n      \"refRangeFemale\": \"12.0-15.5\",\n      \"refRangeChild\": \"11.5-15.5\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Parameters by Test ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tests/parameters/{{testId}}" }
+        }
+      ]
+    },
+    {
+      "name": "4. Bookings, Samples, Results & Reports",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 8,\n  \"bookingDate\": \"2026-12-01\",\n  \"status\": \"PENDING\",\n  \"testIds\": [{{testId}}],\n  \"notes\": \"Fasting morning sample\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Sample Status to COLLECTED",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{labTechToken}}" }
+            ],
+            "url": "{{baseUrl}}/samples/{{sampleId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COLLECTED\",\n  \"notes\": \"Sample collected cleanly\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Save Test Results",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{labTechToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/tests/{{testId}}/results",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enteredBy\": 1,\n  \"interpretation\": \"Elevated test value check\",\n  \"results\": [{ \"parameterId\": {{paramId}}, \"value\": \"25.0\" }]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Booking Results",
+          "request": { "method": "GET", "url": "{{baseUrl}}/bookings/{{bookingId}}/results" }
+        },
+        {
+          "name": "Download Results PDF Report",
+          "request": { "method": "GET", "url": "{{baseUrl}}/bookings/{{bookingId}}/results/pdf" }
+        }
+      ]
+    },
+    {
+      "name": "5. Payments & Admin Dashboard",
+      "item": [
+        {
+          "name": "List Payments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/payments" }
+        },
+        {
+          "name": "Update Payment to PAID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/payments/{{paymentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 450.00,\n  \"paymentStatus\": \"PAID\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Download Payment Invoice PDF",
+          "request": { "method": "GET", "url": "{{baseUrl}}/payments/{{paymentId}}/invoice/pdf" }
+        },
+        {
+          "name": "Admin Dashboard Stats (ADMIN Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/dashboard/stats"
+          }
+        },
+        {
+          "name": "Admin Dashboard Stats as PATIENT (DEF-003 500 Check)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/dashboard/stats"
+          }
+        }
+      ]
+    }
+  ]
+}

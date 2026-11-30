@@ -1,0 +1,32 @@
+# Python / Selenium local virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & credentials
+.env
+.env.*
+*.local
+*.key
+*.pem
+*.p12
+*.pfx
+pgpass.conf
+*credentials*
+*secret*
+*token*.json
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.log
+
+# Incomplete / empty intermediate execution outputs
+Test-Evidence/staff_rbac_ui_results.json
